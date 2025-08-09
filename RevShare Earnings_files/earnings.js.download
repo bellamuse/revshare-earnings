@@ -1,0 +1,63 @@
+var stats_table;
+
+$( stats_table ).ready(function() {
+
+    let columns = [
+            { data: "date", name: "date",  "sClass":'text-center',orderable:false},
+            { data: "fans", name: "fans", orderable:false},
+            { data: "money", name: "money", orderable:false},
+            { data: "limit", name: "limit", visible:false},
+            { data: "group_by", name: "group_by", visible:false},
+            { data: "of_account_id", name: "of_account_id", visible:false},
+            { data: "marketing_id", name: "marketing_id", visible:false},
+        ],
+        searchCols = []
+    ;
+
+    $.each(columns, function (){
+        let search = null;
+        if(this.name) {
+            let $el = $('[data-filter-name="'+this.name+'"]');
+            if($el.length === 1) {
+                let v = $el.is(':checkbox') ?
+                    ($el.is(':checked') ? $el.val() : '') :
+                    $el.val();
+                search = { "search": v };
+            }
+        }
+        searchCols.push(search);
+    });
+    stats_table = $('#statsTable').DataTable( {
+        "processing": true,
+        "serverSide": true,
+        "ajax": {
+            "url": 'stats?ajax=load_data',
+            "type": "POST",
+            "complete":function(result){
+
+            }
+        },
+        "columns": columns,
+        "searchCols": searchCols,
+        "order": [[0, 'desc']],
+        "pageLength": 100,
+        "drawCallback": function() {
+            updateTooltips();
+            loadClipboard();
+        },
+    } );
+
+
+    $('[data-filter-name]').on('change keyup', function (){
+        let v = $(this).is(':checkbox') ?
+                ($(this).is(':checked') ? $(this).val() : '') :
+                $(this).val(),
+            name = $(this).data('filter-name');
+        stats_table.columns(name+':name').search(v).draw();
+    });
+
+});
+
+function payoutHistory() {
+    loadAndShowModal('earnings?ajax=payouts')
+}

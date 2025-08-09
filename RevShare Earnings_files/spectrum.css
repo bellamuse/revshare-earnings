@@ -1,0 +1,482 @@
+/* Spectrum pallete picker */
+.sp-alpha-inner, .sp-clear-enabled .sp-clear, .sp-color, .sp-hue, .sp-preview-inner, .sp-sat, .sp-thumb-inner, .sp-top-inner, .sp-val {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0
+}
+
+.sp-container.sp-buttons-disabled .sp-button-container, .sp-container.sp-input-disabled .sp-input-container, .sp-container.sp-palette-buttons-disabled .sp-palette-button-container, .sp-initial-disabled .sp-initial, .sp-palette-disabled .sp-palette-container, .sp-palette-only .sp-picker-container {
+    display: none
+}
+
+.sp-hidden {
+    display: none !important
+}
+
+.sp-cf::after {
+    display: block;
+    clear: both;
+    content: ""
+}
+
+.sp-alpha, .sp-preview, .sp-thumb-el {
+    position: relative;
+    background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAIAAADZF8uwAAAAGUlEQVQYV2M4gwH+YwCGIasIUwhT25BVBADtzYNYrHvv4gAAAABJRU5ErkJggg==)
+}
+
+.sp-alpha-inner, .sp-preview-inner, .sp-thumb-inner {
+    display: block
+}
+
+.sp-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-block;
+    z-index: 1060;
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, .15);
+    overflow: hidden;
+    box-sizing: content-box;
+    border-radius: .1875rem;
+    box-shadow: 0 .25rem .5rem rgba(0, 0, 0, .1)
+}
+
+.sp-container.sp-flat {
+    position: relative;
+    overflow-x: auto;
+    max-width: 100%;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .05)
+}
+
+.sp-palette-container, .sp-picker-container {
+    display: block;
+    white-space: nowrap;
+    vertical-align: top;
+    position: relative;
+    padding: .625rem
+}
+
+@media (min-width: 576px) {
+    .sp-palette-container, .sp-picker-container {
+        display: inline-block
+    }
+}
+
+.sp-picker-container {
+    width: 13.75rem
+}
+
+.sp-alpha, .sp-alpha-handle, .sp-clear, .sp-container, .sp-container button, .sp-container.sp-dragging .sp-input, .sp-dragger, .sp-preview, .sp-replacer, .sp-slider {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none
+}
+
+.sp-top {
+    position: relative;
+    width: 100%;
+    display: block
+}
+
+.sp-color {
+    right: 20%
+}
+
+.sp-hue {
+    left: 85%;
+    height: 100%
+}
+
+.sp-clear-enabled .sp-hue {
+    top: 2.5rem;
+    height: 75%
+}
+
+.sp-fill {
+    padding-top: 80%
+}
+
+.sp-alpha-enabled .sp-top {
+    margin-bottom: 1.625rem
+}
+
+.sp-alpha-enabled .sp-alpha {
+    display: block
+}
+
+.sp-alpha-handle {
+    position: absolute;
+    top: -.25rem;
+    bottom: -.25rem;
+    width: .3125rem;
+    left: 50%;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    border-radius: .25rem
+}
+
+.sp-alpha {
+    display: none;
+    position: absolute;
+    bottom: -1rem;
+    right: 0;
+    left: 0;
+    height: .375rem
+}
+
+.sp-clear {
+    display: none
+}
+
+.sp-clear-display {
+    cursor: pointer
+}
+
+.sp-clear-display:after {
+    content: "×";
+    display: block;
+    font-size: 1rem;
+    line-height: 1.875rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale
+}
+
+.sp-initial .sp-clear-display:after, .sp-preview .sp-clear-display:after {
+    content: none
+}
+
+.sp-clear-enabled .sp-clear {
+    display: block;
+    left: 85%;
+    height: 1.875rem;
+    text-align: center;
+    color: #999;
+    box-shadow: 0 0 0 1px #ddd inset
+}
+
+.sp-input-container {
+    margin-top: .625rem
+}
+
+.sp-initial-disabled .sp-input-container {
+    width: 100%
+}
+
+.sp-input {
+    border: 1px solid #ddd;
+    padding: .4375rem .875rem;
+    width: 100%;
+    background-color: #fff;
+    outline: 0;
+    color: #333;
+    border-radius: .1875rem
+}
+
+.sp-initial {
+    margin-top: .625rem
+}
+
+.sp-initial span {
+    width: 50%;
+    height: 1.563rem;
+    display: block;
+    float: left
+}
+
+.sp-initial span .sp-thumb-inner {
+    height: 1.563rem;
+    width: 100%;
+    display: block
+}
+
+.sp-dragger {
+    border: 1px solid #fff;
+    background-color: #333;
+    cursor: pointer;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    width: .375rem;
+    height: .375rem
+}
+
+.sp-slider {
+    position: absolute;
+    top: 0;
+    cursor: pointer;
+    height: .25rem;
+    left: -.125rem;
+    right: -.125rem;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    border-radius: .1875rem
+}
+
+.sp-replacer {
+    overflow: hidden;
+    cursor: pointer;
+    padding: .3125rem;
+    display: inline-block;
+    border: 1px solid #ddd;
+    background-color: #fafafa;
+    color: #999;
+    vertical-align: middle;
+    border-radius: .1875rem;
+    transition: all ease-in-out .15s
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sp-replacer {
+        transition: none
+    }
+}
+
+.sp-replacer:not([class*=bg-]).sp-active, .sp-replacer:not([class*=bg-]):hover {
+    background-color: #f5f5f5;
+    color: #333
+}
+
+.sp-replacer[class*=bg-], .sp-replacer[class*=bg-]:focus, .sp-replacer[class*=bg-]:hover {
+    border-color: transparent
+}
+
+.sp-replacer.sp-disabled {
+    cursor: default;
+    opacity: .8
+}
+
+.sp-replacer.sp-disabled:focus, .sp-replacer.sp-disabled:hover {
+    background-color: #fafafa;
+    color: #999
+}
+
+.sp-preview {
+    position: relative;
+    width: 1.625rem;
+    height: 1.5rem;
+    margin-right: .3125rem;
+    float: left;
+    z-index: 0
+}
+
+.sp-preview, .sp-preview .sp-preview-inner {
+    border-radius: .1875rem
+}
+
+.sp-preview .sp-clear-display, .sp-preview .sp-preview-inner {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .05)
+}
+
+.sp-replacer[class*=bg-] .sp-preview .sp-preview-inner {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .5)
+}
+
+.sp-dd {
+    float: left;
+    font-size: 0;
+    position: relative;
+    margin: .25rem
+}
+
+.sp-dd:after {
+    content: "▼";
+    display: block;
+    font-size: 1rem;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale
+}
+
+.sp-sat {
+    background-image: linear-gradient(to right, #fff, rgba(204, 154, 129, 0));
+    box-shadow: 0 0 0 1px #ccc inset
+}
+
+.sp-val {
+    background-image: linear-gradient(to top, #000, rgba(204, 154, 129, 0))
+}
+
+.sp-hue {
+    background: linear-gradient(to bottom, red 0, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, red 100%)
+}
+
+.sp-1 {
+    height: 17%
+}
+
+.sp-2 {
+    height: 16%
+}
+
+.sp-3 {
+    height: 17%
+}
+
+.sp-4 {
+    height: 17%
+}
+
+.sp-5 {
+    height: 16%
+}
+
+.sp-6 {
+    height: 17%
+}
+
+.sp-palette {
+    max-width: 13.75rem
+}
+
+.sp-thumb-el {
+    position: relative
+}
+
+.sp-palette .sp-thumb-el {
+    display: inline-block;
+    position: relative;
+    cursor: pointer
+}
+
+.sp-thumb-el .sp-thumb-inner {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .1) inset
+}
+
+.sp-thumb-el .sp-thumb-inner:hover {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .25) inset
+}
+
+.sp-palette .sp-thumb-el {
+    width: 1rem;
+    height: 1rem
+}
+
+.sp-palette .sp-thumb-el + .sp-thumb-el {
+    margin-left: .3125rem
+}
+
+.sp-palette .sp-thumb-el.sp-thumb-active {
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, .1) inset
+}
+
+.sp-palette .sp-thumb-el.sp-thumb-active .sp-thumb-inner {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .25) inset
+}
+
+.sp-palette .sp-thumb-active.sp-thumb-dark .sp-thumb-inner:after, .sp-palette .sp-thumb-active.sp-thumb-light .sp-thumb-inner:after {
+    content: "✓";
+    display: block;
+    font-size: 1rem;
+    line-height: 1;
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale
+}
+
+.sp-palette .sp-thumb-active.sp-thumb-light .sp-thumb-inner:after {
+    color: #333
+}
+
+.sp-palette-row {
+    font-size: 0
+}
+
+.sp-palette-row + .sp-palette-row {
+    margin-top: .3125rem
+}
+
+.sp-palette-row:empty {
+    margin-top: 0
+}
+
+.sp-cancel, .sp-choose, .sp-palette-toggle {
+    border: 0;
+    padding: .4375rem .875rem;
+    float: left;
+    width: 48%;
+    text-align: center;
+    cursor: pointer;
+    border-radius: .1875rem;
+    transition: all ease-in-out .15s
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sp-cancel, .sp-choose, .sp-palette-toggle {
+        transition: none
+    }
+}
+
+.sp-cancel:focus, .sp-choose:focus, .sp-palette-toggle:focus {
+    outline: 0
+}
+
+.sp-button-container, .sp-palette-button-container {
+    margin-top: .625rem;
+    text-align: center
+}
+
+.sp-container[class*=bg-] .sp-button-container a, .sp-container[class*=bg-] .sp-button-container button, .sp-container[class*=bg-] .sp-palette-button-container a, .sp-container[class*=bg-] .sp-palette-button-container button {
+    background-color: rgba(0, 0, 0, .25);
+    color: #fff;
+    border-color: transparent
+}
+
+.sp-container[class*=bg-] .sp-button-container .sp-cancel:focus, .sp-container[class*=bg-] .sp-button-container .sp-cancel:hover, .sp-container[class*=bg-] .sp-button-container .sp-palette-toggle:focus, .sp-container[class*=bg-] .sp-button-container .sp-palette-toggle:hover, .sp-container[class*=bg-] .sp-palette-button-container .sp-cancel:focus, .sp-container[class*=bg-] .sp-palette-button-container .sp-cancel:hover, .sp-container[class*=bg-] .sp-palette-button-container .sp-palette-toggle:focus, .sp-container[class*=bg-] .sp-palette-button-container .sp-palette-toggle:hover {
+    box-shadow: 0 0 0 62.5rem rgba(0, 0, 0, .075) inset
+}
+
+.sp-cancel, .sp-palette-toggle {
+    border: 1px solid transparent
+}
+
+.sp-cancel:focus, .sp-cancel:hover, .sp-palette-toggle:focus, .sp-palette-toggle:hover {
+    color: #333;
+    background-color: #f5f5f5;
+    border-color: #ddd
+}
+
+.sp-choose {
+    border: 1px solid transparent
+}
+
+.sp-choose:focus, .sp-choose:hover {
+    box-shadow: 0 0 0 62.5rem rgba(0, 0, 0, .075) inset
+}
+
+.sp-cancel, .sp-palette-toggle {
+    color: #333;
+    margin-right: .3125rem;
+    background-color: #fafafa;
+    margin-right: 4%;
+    border-color: #ddd
+}
+
+.sp-cancel:focus, .sp-cancel:hover, .sp-palette-toggle:focus, .sp-palette-toggle:hover {
+    color: #333
+}
+
+.sp-palette-toggle {
+    margin-right: 0;
+    width: auto;
+    float: none
+}
+
+.sp-choose {
+    color: #fff;
+    background-color: #607d8b
+}
+.select2-selection .sp-preview {
+    height: 20px !important;
+    width: 20px !important
+}
+
+.select2-filter .select2-selection .sp-preview {
+    margin: 0 !important
+}

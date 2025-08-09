@@ -1,0 +1,328 @@
+import { loadAndShowModal, closeTopModal } from './modal.js?v=11';
+
+$.extend( $.fn.dataTable.defaults, {
+    autoWidth: false,
+    dom: '<"datatable-header"><"datatable-scroll"tr><"datatable-footer"ip>',
+    language: {
+        search: '<span class="me-3">Filter:</span> <div class="form-control-feedback form-control-feedback-end flex-fill">_INPUT_<div class="form-control-feedback-icon"><i class="ph-magnifying-glass opacity-50"></i></div></div>',
+        searchPlaceholder: 'Type to filter...',
+        lengthMenu: '<span class="me-3">Show:</span> _MENU_',
+        paginate: { 'first': 'First', 'last': 'Last', 'next': document.dir == "rtl" ? '&larr;' : '&rarr;', 'previous': document.dir == "rtl" ? '&rarr;' : '&larr;' },
+        processing: "<i class=\"fa fa-spinner fa-spin\" style=\"font-size:24px\"></i>"
+    },
+    processing: true
+});
+
+$.fn.select2.defaults.set("minimumResultsForSearch", -1);
+
+function sendFeedback() {
+    loadAndShowModal('/feedback/list?do=modal&modal=1&new_template=1');
+}
+
+function notification(type,message,timeout = 2500){
+    new Noty({
+        theme: 'limitless',
+        layout: 'topRight',
+        timeout: timeout,
+        text: message,
+        type: type
+    }).show();
+}
+
+function buttonLoading(button, isLoading = true, duration = 1) {
+    const spinnerHTML = '<i class="fas fa-spinner fa-spin ms-2"></i>';
+    const animationDuration = duration * 1000;
+
+    if (isLoading) {
+        button.disabled = true;
+        const spinner = document.createElement('span');
+        spinner.innerHTML = spinnerHTML;
+        spinner.style.opacity = '0';
+        spinner.style.transition = `opacity 0.3s`;
+        button.appendChild(spinner);
+        button.style.position = 'relative';
+        button.style.overflow = 'hidden';
+        const loader = document.createElement('span');
+        loader.style.position = 'absolute';
+        loader.style.left = '0';
+        loader.style.top = '0';
+        loader.style.bottom = '0';
+        loader.style.width = '0%';
+        loader.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
+        loader.style.transition = `width ${animationDuration}ms cubic-bezier(.54,.3,0,.5)`;
+        button.insertBefore(loader, button.firstChild);
+        requestAnimationFrame(() => {
+            spinner.style.opacity = '1';
+            loader.style.width = '85%';
+
+            setTimeout(() => {
+                loader.style.transition = `width ${animationDuration*10}ms linear`; // Замените на нужную вам функцию
+                loader.style.width = '100%';
+            }, animationDuration);
+        });
+    } else {
+        button.disabled = false;
+        const spinner = button.querySelector('.fa-spinner');
+        const loader = button.querySelector('span:first-child');
+        if (spinner) {spinner.parentNode.remove();}
+        if (loader) {loader.remove();}
+        button.style.position = '';
+        button.style.overflow = '';
+    }
+}
+
+let select2FormatState = {
+    Full: function(state) {
+        if (!state.id) {
+            return state.text;
+        }
+        return $('<span>' + select2FormatState.GetPrefix(state) + ' ' + state.text + '</span>');
+    },
+    Short: function(state) {
+        if (!state.id) {
+            return state.text;
+        }
+        let text = select2FormatState.GetPrefix(state),
+            $el = $(state.element);
+
+        if(state.short) {
+            text += state.short;
+        } else if($el.data('short')) {
+            text += $el.data('short');
+        }
+
+        return $('<span>' + text + '</span>');
+    },
+    GetPrefix: function (state) {
+        let icons = '',
+            $el = $(state.element);
+
+        if(state.img) {
+            icons += '<img src="' + state.img + '" class="rounded me-2" width="18" height="18" />';
+        } else if($el.data('img')) {
+            icons += '<img src="' + $el.data('img') + '" class="rounded me-2" width="18" height="18" />';
+        }
+        if(state.icon) {
+            icons += '<span class="me-2">'+state.icon+'</span>';
+        } else if($el.data('icon')) {
+            icons += '<span class="me-2">'+$el.data('icon')+'</span>';
+        }
+        if(state.color) {
+            icons += '<div class="sp-preview"><div class="sp-preview-inner" style="background-color: #'+state.color+';"></div></div> ';
+        } else if ($el.data('color')) {
+            icons += '<div class="sp-preview"><div class="sp-preview-inner" style="background-color: #'+$el.data('color')+';"></div></div> ';
+        }
+
+        return icons;
+    }
+}
+
+async function submitFormData(form, url, dataType = 'json') {
+    const method = form.method.toUpperCase() || 'GET';
+
+    // Prepare the options for fetch
+    let options = {
+        method: method,
+        headers: {},
+    };
+
+    // For GET requests, append form data to URL
+    if (method === 'GET') {
+        const formData = new FormData(form);
+        const params = new URLSearchParams(formData);
+        url += (url.includes('?') ? '&' : '?') + params.toString();
+    } else {
+        // Prepare the body based on the dataType for non-GET requests
+        switch (dataType) {
+            case 'json':
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(Object.fromEntries(new FormData(form)));
+                break;
+
+            case 'formdata':
+                options.body = new FormData(form);
+                break;
+
+            case 'urlencoded':
+                options.headers['Content-Type'] = 'application/x-www-form-urlencoded';
+                options.body = new URLSearchParams(new FormData(form)).toString();
+                break;
+
+            case 'multipart':
+                options.body = new FormData(form);
+                // Don't set Content-Type header, let the browser set it with the boundary
+                break;
+
+            default:
+                throw new Error('Unsupported data type');
+        }
+    }
+
+    try {
+        const response = await fetch(url, options);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        // Parse the response based on the Content-Type header
+        const contentType = response.headers.get('Content-Type');
+        if (contentType && contentType.includes('application/json')) {
+            return await response.json();
+        } else {
+            return await response.text();
+        }
+    } catch (error) {
+        console.error('Error submitting form:', error);
+        throw error;
+    }
+}
+
+function updateTooltips(){
+    let tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    let tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        if (!tooltipTriggerEl.hasAttribute('data-bs-original-title')) {
+            return new bootstrap.Tooltip(tooltipTriggerEl, {
+
+            });
+        }
+    });
+}
+
+    async function copyText(text, success_msg = null) {
+    try {
+        await navigator.clipboard.writeText(text);
+        notification('success', success_msg ? success_msg : 'Copied: ' + text);
+    } catch (err) {
+        console.error('Unable to copy text: ', err);
+        notification('error', 'Failed to copy text');
+
+        // Fallback to the old method if Clipboard API is not available
+        fallbackCopyTextToClipboard(text);
+    }
+}
+
+async function copyTextFromBlock(selector) {
+    // Get the element by ID or class
+    const element = document.querySelector(selector);
+
+    if (!element) {
+        notification('error', 'Element not found: ' + selector);
+        return;
+    }
+
+    // Get the text content from the element
+    const text = element.value || element.innerText || element.textContent;
+
+    // Copy the text using the existing copyText function
+    await copyText(text);
+}
+
+function fallbackCopyTextToClipboard(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";  // Avoid scrolling to bottom
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+
+    try {
+        document.execCommand('copy');
+        notification('success', 'Copied: ' + text);
+    } catch (err) {
+        console.error('Fallback: Unable to copy text: ', err);
+        notification('error', 'Failed to copy text');
+    }
+
+    document.body.removeChild(textArea);
+}
+
+
+let fpPromise;
+
+function fpInit() {
+    fpPromise = import('https://fpjscdn.net/v3/' + fpKey)
+        .then(FingerprintJS => FingerprintJS.load({
+            region: "eu"
+        }))
+}
+
+function fpAction(action) {
+    fpPromise
+        .then(fp => fp.get())
+        .then(result => {
+            const visitorId = result.visitorId
+
+            $.post('/account/logs?ajax=log', {
+                action: action,
+                fp: visitorId
+            })
+        })
+}
+
+
+function hideConf(button) {
+    $('.page-content').toggleClass('block-confidential-hidden');
+    button && $(button).find('.fas').toggleClass('fa-eye-slash fa-eye');
+}
+
+function DatatableSearchColumns(columns) {
+    let searchCols = [];
+    $.each(columns, function (){
+        let search = null;
+        if(this.name) {
+            let $el = $('[data-filter-name="'+this.name+'"]');
+            if($el.length === 1) {
+                search = { "search": ($el.prop('type') !== 'checkbox') ? $el.val() : ($el.is(":checked") ? $el.val() : null) };
+            }
+        }
+        searchCols.push(search);
+    });
+
+    return searchCols;
+}
+
+function DatatableInitFilters(data_table, $el = null) {
+    if($el === null) {
+        $el = $('[data-filter-name]');
+    }
+
+    $el.on('change keyup', function (){
+        let v = $(this).is(':checkbox') ?
+                ($(this).is(':checked') ? $(this).val() : '') :
+                $(this).val(),
+            name = $(this).data('filter-name');
+        data_table.columns(name+':name').search(v).draw();
+    });
+}
+
+function loadClipboard() {
+    // Remove any existing click handlers
+    $('[data-clipboard-text]').off('click.clipboard');
+
+    // Attach new click handlers
+    $('[data-clipboard-text]').on('click.clipboard', function () {
+        if($(this).data('clipboard-text')) {
+            copyText($(this).data('clipboard-text'));
+        }
+    });
+}
+
+Object.assign(window, {
+    buttonLoading,
+    submitFormData,
+    sendFeedback,
+    loadAndShowModal,
+    notification,
+    closeTopModal,
+    select2FormatState,
+    updateTooltips,
+    copyText,
+    copyTextFromBlock,
+    hideConf,
+    loadClipboard,
+    fpInit,
+    fpAction,
+    DatatableSearchColumns,
+    DatatableInitFilters
+});
